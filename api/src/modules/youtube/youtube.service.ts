@@ -1,3 +1,6 @@
+import { AppError } from '../../shared/errors/AppError.js';
+import { fetchVideoInfo } from './youtube.client.js';
+
 const VIDEO_ID = /^[\w-]{11}$/;
 
 const YOUTUBE_HOSTS = new Set([
@@ -33,4 +36,13 @@ function readIdFromUrl({ hostname, pathname, searchParams }: URL): string | null
   // youtube.com/{shorts,embed,live}/<id>
   const [, kind, id] = pathname.split('/');
   return kind === 'shorts' || kind === 'embed' || kind === 'live' ? id : null;
+}
+
+/** Transforma o que o usuário colou em um vídeo pronto para entrar na fila. */
+export async function resolveVideo(input: string) {
+  const youtubeVideoId = extractVideoId(input);
+  if (!youtubeVideoId) throw new AppError('Link ou ID do YouTube inválido', 422);
+
+  const info = await fetchVideoInfo(youtubeVideoId);
+  return { youtubeVideoId, ...info };
 }

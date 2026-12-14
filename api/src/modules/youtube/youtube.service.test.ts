@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { extractVideoId } from './youtube.service.js';
+import { extractVideoId, resolveVideo } from './youtube.service.js';
 
 const ID = 'dQw4w9WgXcQ';
 
@@ -31,4 +31,24 @@ test('rejeita o resto', () => {
   ]) {
     assert.equal(extractVideoId(input), null, input);
   }
+});
+
+test('resolveVideo junta o ID com os dados do oEmbed', async (t) => {
+  const thumb = `https://i.ytimg.com/vi/${ID}/hqdefault.jpg`;
+  t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ title: 'Música', thumbnail_url: thumb }),
+  );
+
+  assert.deepEqual(await resolveVideo(`youtu.be/${ID}`), {
+    youtubeVideoId: ID,
+    title: 'Música',
+    thumbnailUrl: thumb,
+  });
+});
+
+test('resolveVideo recusa entrada inválida sem chamar o YouTube', async (t) => {
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => Response.json({}));
+
+  await assert.rejects(resolveVideo('musica legal'), { statusCode: 422 });
+  assert.equal(fetchMock.mock.callCount(), 0);
 });
