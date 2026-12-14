@@ -1,29 +1,52 @@
-import { index, pgEnum, pgTable, serial, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  pgTable,
+  pgEnum,
+  uuid,
+  varchar,
+  text,
+  integer,
+  timestamp,
+  index,
+} from 'drizzle-orm/pg-core';
 
-export const queueItemStatus = pgEnum('queue_item_status', ['queued', 'playing', 'played']);
+export const queueStatusEnum = pgEnum('queue_status', [
+  'QUEUED',
+  'PLAYING',
+  'PLAYED',
+  'SKIPPED',
+]);
 
 export const rooms = pgTable('rooms', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  slug: text('slug').notNull().unique(),
-  name: text('name').notNull(),
-  hostPin: text('host_pin').notNull(),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  id: uuid('id').defaultRandom().primaryKey(),
+  slug: varchar('slug', { length: 64 }).notNull().unique(),
+  name: varchar('name', { length: 120 }).notNull(),
+  hostPinHash: text('host_pin_hash').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
 export const queueItems = pgTable(
   'queue_items',
   {
-    // serial garante a ordem FIFO
-    id: serial('id').primaryKey(),
+    id: uuid('id').defaultRandom().primaryKey(),
     roomId: uuid('room_id')
       .notNull()
       .references(() => rooms.id, { onDelete: 'cascade' }),
-    videoId: text('video_id').notNull(),
-    title: text('title').notNull(),
+    youtubeVideoId: varchar('youtube_video_id', { length: 11 }).notNull(),
+    title: varchar('title', { length: 255 }).notNull(),
     thumbnailUrl: text('thumbnail_url').notNull(),
-    addedBy: text('added_by').notNull(),
-    status: queueItemStatus('status').notNull().default('queued'),
-    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    addedBy: varchar('added_by', { length: 40 }).notNull(),
+    status: queueStatusEnum('status').default('QUEUED').notNull(),
+    position: integer('position').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    playedAt: timestamp('played_at', { withTimezone: true }),
   },
-  (table) => [index('queue_items_room_status_idx').on(table.roomId, table.status)],
+  (table) => [
+    index('idx_queue_room_status_pos').on(table.roomId, table.status, table.position),
+    index('idx_queue_room_video_status').on(table.roomId, table.youtubeVideoId, table.status),
+  ]
 );
+
+export type Room = typeof rooms.$inferSelect;
+export type NewRoom = typeof rooms.$inferInsert;
+export type QueueItem = typeof queueItems.$inferSelect;
+export type NewQueueItem = typeof queueItems.$inferInsert;

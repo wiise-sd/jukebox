@@ -1,5 +1,5 @@
 {
-  "id": "b6960011-411e-43c5-8ead-27f2ada0866e",
+  "id": "92f853be-acfa-4072-88db-57da1c201471",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -10,9 +10,10 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "uuid",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "default": "gen_random_uuid()"
         },
         "room_id": {
           "name": "room_id",
@@ -20,15 +21,15 @@
           "primaryKey": false,
           "notNull": true
         },
-        "video_id": {
-          "name": "video_id",
-          "type": "text",
+        "youtube_video_id": {
+          "name": "youtube_video_id",
+          "type": "varchar(11)",
           "primaryKey": false,
           "notNull": true
         },
         "title": {
           "name": "title",
-          "type": "text",
+          "type": "varchar(255)",
           "primaryKey": false,
           "notNull": true
         },
@@ -40,17 +41,23 @@
         },
         "added_by": {
           "name": "added_by",
-          "type": "text",
+          "type": "varchar(40)",
           "primaryKey": false,
           "notNull": true
         },
         "status": {
           "name": "status",
-          "type": "queue_item_status",
+          "type": "queue_status",
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": true,
-          "default": "'queued'"
+          "default": "'QUEUED'"
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
         },
         "created_at": {
           "name": "created_at",
@@ -58,14 +65,53 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "played_at": {
+          "name": "played_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
-        "queue_items_room_status_idx": {
-          "name": "queue_items_room_status_idx",
+        "idx_queue_room_status_pos": {
+          "name": "idx_queue_room_status_pos",
           "columns": [
             {
               "expression": "room_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "position",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_queue_room_video_status": {
+          "name": "idx_queue_room_video_status",
+          "columns": [
+            {
+              "expression": "room_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "youtube_video_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -117,18 +163,18 @@
         },
         "slug": {
           "name": "slug",
-          "type": "text",
+          "type": "varchar(64)",
           "primaryKey": false,
           "notNull": true
         },
         "name": {
           "name": "name",
-          "type": "text",
+          "type": "varchar(120)",
           "primaryKey": false,
           "notNull": true
         },
-        "host_pin": {
-          "name": "host_pin",
+        "host_pin_hash": {
+          "name": "host_pin_hash",
           "type": "text",
           "primaryKey": false,
           "notNull": true
@@ -159,13 +205,14 @@
     }
   },
   "enums": {
-    "public.queue_item_status": {
-      "name": "queue_item_status",
+    "public.queue_status": {
+      "name": "queue_status",
       "schema": "public",
       "values": [
-        "queued",
-        "playing",
-        "played"
+        "QUEUED",
+        "PLAYING",
+        "PLAYED",
+        "SKIPPED"
       ]
     }
   },
