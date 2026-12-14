@@ -73,7 +73,7 @@ export type ErrorNotification = z.infer<typeof errorNotificationSchema>;
 
 export interface ClientToServerEvents {
   'room:join': (payload: RoomJoinPayload) => void;
-  'queue:add': (payload: QueueAddPayload) => void;
+  'queue:add': (payload: QueueAddPayload, ack: (ok: boolean) => void) => void;
   'player:next': (payload: PlayerNextPayload) => void;
   'queue:remove': (payload: QueueRemovePayload) => void;
 }

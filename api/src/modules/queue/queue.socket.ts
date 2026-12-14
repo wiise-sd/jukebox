@@ -26,13 +26,18 @@ export function registerQueueHandlers(io: AppServer, socket: AppSocket): void {
   };
 
   /** Um erro vira aviso só para quem pediu; nada escapa e derruba o processo. */
-  const handle = (work: (payload: unknown) => Promise<void>) => async (payload: unknown) => {
-    try {
-      await work(payload);
-    } catch (error) {
-      socket.emit('error:notification', toNotification(error));
-    }
-  };
+  const handle =
+    (work: (payload: unknown) => Promise<void>) => async (payload: unknown, ack?: unknown) => {
+      let ok = true;
+      try {
+        await work(payload);
+      } catch (error) {
+        ok = false;
+        socket.emit('error:notification', toNotification(error));
+      }
+      // vem do cliente e pode faltar: conferir antes de chamar
+      if (typeof ack === 'function') ack(ok);
+    };
 
   socket.on(
     'room:join',

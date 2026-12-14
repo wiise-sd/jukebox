@@ -79,3 +79,12 @@ test('payload inválido não derruba o servidor', { timeout: 5000 }, async () =>
     assert.equal((await error).code, 'VALIDATION_ERROR');
   }
 });
+
+test('confirma a quem pediu se a música entrou', { timeout: 5000 }, async () => {
+  const ana = await join();
+  const add = (youtubeUrlOrId: string) =>
+    ana.emitWithAck('queue:add', { roomSlug, youtubeUrlOrId, addedBy: 'Dani' });
+
+  assert.equal(await add('video-00002'), true);
+  assert.equal(await add('video-00002'), false);
+});
