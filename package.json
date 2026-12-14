@@ -1,0 +1,14 @@
+{
+  "name": "jukebox-app",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "api",
+    "web"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace=api",
+    "dev:web": "npm run dev --workspace=web",
+    "db:push": "npm run db:push --workspace=api"
+  }
+}

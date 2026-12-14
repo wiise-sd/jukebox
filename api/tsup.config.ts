@@ -6,4 +6,6 @@ export default defineConfig({
   target: 'node22',
   outDir: 'dist',
   clean: true,
+  // shared é distribuído em TypeScript: precisa ir dentro do bundle
+  noExternal: ['@jukebox/shared'],
 });
