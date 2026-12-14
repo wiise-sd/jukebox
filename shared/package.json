@@ -1,0 +1,13 @@
+{
+"name": "@jukebox/shared",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
