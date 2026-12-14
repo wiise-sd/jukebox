@@ -2,14 +2,15 @@ import { createServer } from 'node:http';
 import { Server } from 'socket.io';
 import { app } from './app.js';
 import { env } from './config/env.js';
+import { registerQueueHandlers, type AppServer } from './modules/queue/queue.socket.js';
 import { logger } from './shared/logger.js';
 
 const httpServer = createServer(app);
-const io = new Server(httpServer, { cors: { origin: env.CORS_ORIGIN } });
+const io: AppServer = new Server(httpServer, { cors: { origin: env.CORS_ORIGIN } });
 
 io.on('connection', (socket) => {
   logger.debug({ socketId: socket.id }, 'cliente conectado');
-  // Registrar aqui os handlers dos módulos (queue)
+  registerQueueHandlers(io, socket);
 });
 
 httpServer.listen(env.PORT, () => {
