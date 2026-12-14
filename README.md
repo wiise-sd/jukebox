@@ -19,7 +19,7 @@ npm run dev:web            # em outro
 ```
 
 Web em http://localhost:5173 (convidado) e http://localhost:5173/host (player).
-O Vite repassa `/api` e `/socket.io` para a API na porta 3000.
+O Vite repassa `/api` e `/socket.io` para a API na porta 3001.
 
 ## Produção (Docker)
 

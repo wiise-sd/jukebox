@@ -7,8 +7,8 @@ export default defineConfig({
   server: {
     host: true, // acesso pelo celular na rede local
     proxy: {
-      '/api': { target: 'http://localhost:3000', rewrite: (path) => path.replace(/^\/api/, '') },
-      '/socket.io': { target: 'http://localhost:3000', ws: true },
+      '/api': { target: 'http://localhost:3001', rewrite: (path) => path.replace(/^\/api/, '') },
+      '/socket.io': { target: 'http://localhost:3001', ws: true },
     },
   },
 });
