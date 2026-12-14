@@ -41,7 +41,7 @@ function readIdFromUrl({ hostname, pathname, searchParams }: URL): string | null
 /** Transforma o que o usuário colou em um vídeo pronto para entrar na fila. */
 export async function resolveVideo(input: string) {
   const youtubeVideoId = extractVideoId(input);
-  if (!youtubeVideoId) throw new AppError('Link ou ID do YouTube inválido', 422);
+  if (!youtubeVideoId) throw new AppError('Link ou ID do YouTube inválido', 422, 'INVALID_YOUTUBE_VIDEO');
 
   const info = await fetchVideoInfo(youtubeVideoId);
   return { youtubeVideoId, ...info };

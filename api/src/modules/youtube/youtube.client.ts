@@ -36,7 +36,7 @@ export async function fetchVideoInfo(videoId: string): Promise<VideoInfo> {
   }
 
   if (UNAVAILABLE_STATUS.has(response.status)) {
-    throw new AppError('Vídeo não encontrado ou indisponível', 422);
+    throw new AppError('Vídeo não encontrado ou indisponível', 422, 'INVALID_YOUTUBE_VIDEO');
   }
 
   const parsed = oEmbedSchema.safeParse(body);

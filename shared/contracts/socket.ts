@@ -17,6 +17,7 @@ export const queueAddPayloadSchema = z.object({
 export const playerNextPayloadSchema = z.object({
   roomSlug: z.string().trim().min(1).max(64).default('principal'),
   hostToken: z.string().min(1),
+  itemId: z.string().uuid(), // faixa que o host está encerrando
   reason: z.enum(['ENDED', 'SKIPPED', 'EMBED_ERROR']).default('ENDED'),
 });
 
