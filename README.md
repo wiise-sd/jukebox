@@ -11,8 +11,11 @@ Preencha no `.env` da raiz as variáveis listadas em `.env.example`.
 ```bash
 docker compose up -d db
 
-cd api && npm install && npm run db:migrate && npm run db:seed && npm run dev
-cd web && npm install && npm run dev
+npm install                # na raiz: instala shared, api e web
+npm run db:migrate --workspace=api
+npm run db:seed --workspace=api
+npm run dev:api            # em um terminal
+npm run dev:web            # em outro
 ```
 
 Web em http://localhost:5173 (convidado) e http://localhost:5173/host (player).
