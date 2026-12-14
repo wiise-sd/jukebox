@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import { env } from './config/env.js';
+import { roomRoutes } from './modules/rooms/room.routes.js';
 import { errorHandler } from './shared/middlewares/errorHandler.js';
 import { apiRateLimit } from './shared/middlewares/rateLimit.js';
 
@@ -16,6 +17,7 @@ app.get('/health', (_req, res) => {
 
 app.use(apiRateLimit);
 
-// Registrar aqui as rotas dos módulos (rooms, youtube)
+app.use('/rooms', roomRoutes);
+// Registrar aqui as rotas do módulo youtube
 
 app.use(errorHandler);
