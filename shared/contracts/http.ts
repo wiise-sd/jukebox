@@ -15,6 +15,25 @@ export const authHostResponseSchema = z.object({
   }),
 });
 
+// POST /users/login
+export const nicknameSchema = z
+  .string()
+  // "José" digitado de dois jeitos, ou com espaços sobrando, é o mesmo apelido
+  .overwrite((value) => value.normalize('NFC').replace(/\s+/g, ' ').trim())
+  .min(2, 'Apelido deve ter no mínimo 2 caracteres')
+  .max(40, 'Apelido deve ter no máximo 40 caracteres');
+
+export const userLoginRequestSchema = z.object({
+  nickname: nicknameSchema,
+  pin: z.string().regex(/^\d{4,8}$/, 'PIN deve ter de 4 a 8 números'),
+});
+
+export const userLoginResponseSchema = z.object({
+  token: z.string(),
+  user: z.object({ id: z.string().uuid(), nickname: z.string() }),
+  created: z.boolean(), // true quando a conta acabou de ser criada
+});
+
 // GET /youtube/search?q=...
 export const youtubeSearchQuerySchema = z.object({
   q: z.string().trim().min(2, 'Digite pelo menos 2 caracteres').max(100),
@@ -34,5 +53,7 @@ export const youtubeSearchResponseSchema = z.object({
 
 export type AuthHostRequest = z.infer<typeof authHostRequestSchema>;
 export type AuthHostResponse = z.infer<typeof authHostResponseSchema>;
+export type UserLoginRequest = z.infer<typeof userLoginRequestSchema>;
+export type UserLoginResponse = z.infer<typeof userLoginResponseSchema>;
 export type YouTubeSearchResult = z.infer<typeof youtubeSearchResultSchema>;
 export type YouTubeSearchResponse = z.infer<typeof youtubeSearchResponseSchema>;

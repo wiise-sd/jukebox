@@ -1,4 +1,5 @@
-import { rateLimit } from 'express-rate-limit';
+import { nicknameSchema } from '@jukebox/shared';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 
 export const apiRateLimit = rateLimit({
   windowMs: 60_000,
@@ -13,6 +14,23 @@ export const authRateLimit = rateLimit({
   limit: 10,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
+});
+
+/**
+ * Login do convidado. Só as tentativas que falham contam, e por apelido: numa festa
+ * vários celulares podem chegar com o mesmo IP, e um não pode bloquear o outro.
+ */
+export const loginRateLimit = rateLimit({
+  windowMs: 15 * 60_000,
+  limit: 10,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  keyGenerator: (req) => {
+    const parsed = nicknameSchema.safeParse(req.body?.nickname);
+    const nickname = parsed.success ? parsed.data.toLowerCase() : '';
+    return `${ipKeyGenerator(req.ip ?? '')}:${nickname}`;
+  },
 });
 
 /** A busca gasta cota do YouTube. */

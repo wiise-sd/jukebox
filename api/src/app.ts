@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import { env } from './config/env.js';
 import { roomRoutes } from './modules/rooms/room.routes.js';
+import { userRoutes } from './modules/users/user.routes.js';
 import { youtubeRoutes } from './modules/youtube/youtube.routes.js';
 import { errorHandler } from './shared/middlewares/errorHandler.js';
 import { apiRateLimit } from './shared/middlewares/rateLimit.js';
@@ -19,6 +20,7 @@ app.get('/health', (_req, res) => {
 app.use(apiRateLimit);
 
 app.use('/rooms', roomRoutes);
+app.use('/users', userRoutes);
 app.use('/youtube', youtubeRoutes);
 
 app.use(errorHandler);

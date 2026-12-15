@@ -24,6 +24,15 @@ export const rooms = pgTable('rooms', {
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const users = pgTable('users', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  nickname: varchar('nickname', { length: 40 }).notNull(), // como a pessoa digitou
+  // em minúsculas: é o que impede "Ana" e "ana" de serem duas contas
+  nicknameKey: varchar('nickname_key', { length: 40 }).notNull().unique(),
+  pinHash: text('pin_hash').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const queueItems = pgTable(
   'queue_items',
   {
@@ -48,5 +57,7 @@ export const queueItems = pgTable(
 
 export type Room = typeof rooms.$inferSelect;
 export type NewRoom = typeof rooms.$inferInsert;
+export type User = typeof users.$inferSelect;
+export type NewUser = typeof users.$inferInsert;
 export type QueueItem = typeof queueItems.$inferSelect;
 export type NewQueueItem = typeof queueItems.$inferInsert;
