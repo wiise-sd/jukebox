@@ -6,3 +6,5 @@ dist/
 *.log
 *.tsbuildinfo
 .docs
+# guia de estudos pessoal, só local
+ESTUDOS.md
