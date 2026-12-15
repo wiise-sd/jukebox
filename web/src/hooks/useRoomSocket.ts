@@ -10,10 +10,13 @@ import { io, type Socket } from 'socket.io-client';
 
 type RoomSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
-const ADD_TIMEOUT_MS = 10_000;
+const ACK_TIMEOUT_MS = 10_000;
 
-/** Mantém a conexão com a sala e o estado atual da fila. */
-export function useRoomSocket(roomSlug = 'principal') {
+/**
+ * Mantém a conexão com a sala e o estado atual da fila.
+ * Com o token do convidado, a pessoa conta como presente na votação (o host não passa).
+ */
+export function useRoomSocket(userToken?: string, roomSlug = 'principal') {
   const socketRef = useRef<RoomSocket | null>(null);
   const [state, setState] = useState<RoomStateEvent | null>(null);
   const [connected, setConnected] = useState(false);
@@ -27,7 +30,7 @@ export function useRoomSocket(roomSlug = 'principal') {
     socket.on('connect', () => {
       setConnected(true);
       // também roda a cada reconexão: o servidor esquece as salas de quem caiu
-      socket.emit('room:join', { roomSlug });
+      socket.emit('room:join', { roomSlug, userToken });
     });
     socket.on('disconnect', () => setConnected(false));
     socket.on('room:state', setState);
@@ -37,26 +40,44 @@ export function useRoomSocket(roomSlug = 'principal') {
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [roomSlug]);
+  }, [roomSlug, userToken]);
 
-  /** Resolve `true` se a música entrou na fila. */
-  const addTrack = useCallback(
-    (youtubeUrlOrId: string, userToken: string) =>
+  /** Envia um pedido que o servidor confirma; sem resposta a tempo, vira erro. */
+  const request = useCallback(
+    (send: (socket: RoomSocket, ack: (timedOut: Error | null, ok: boolean) => void) => void) =>
       new Promise<boolean>((resolve) => {
         const socket = socketRef.current;
         if (!socket) return resolve(false);
 
         setError(null);
-        socket
-          .timeout(ADD_TIMEOUT_MS)
-          .emit('queue:add', { roomSlug, youtubeUrlOrId, userToken }, (timedOut, ok) => {
-            if (timedOut) {
-              setError({ code: 'INTERNAL_ERROR', message: 'Sem resposta do servidor' });
-            }
-            resolve(!timedOut && ok);
-          });
+        send(socket, (timedOut, ok) => {
+          if (timedOut) {
+            setError({ code: 'INTERNAL_ERROR', message: 'Sem resposta do servidor' });
+          }
+          resolve(!timedOut && ok);
+        });
       }),
-    [roomSlug],
+    [],
+  );
+
+  /** Resolve `true` se a música entrou na fila. */
+  const addTrack = useCallback(
+    (youtubeUrlOrId: string, userToken: string) =>
+      request((socket, ack) =>
+        socket
+          .timeout(ACK_TIMEOUT_MS)
+          .emit('queue:add', { roomSlug, youtubeUrlOrId, userToken }, ack),
+      ),
+    [request, roomSlug],
+  );
+
+  /** Resolve `true` se o voto foi registrado. */
+  const voteSkip = useCallback(
+    (itemId: string, userToken: string) =>
+      request((socket, ack) =>
+        socket.timeout(ACK_TIMEOUT_MS).emit('vote:skip', { roomSlug, itemId, userToken }, ack),
+      ),
+    [request, roomSlug],
   );
 
   const playNext = useCallback(
@@ -75,5 +96,5 @@ export function useRoomSocket(roomSlug = 'principal') {
     [roomSlug],
   );
 
-  return { state, connected, error, addTrack, playNext, removeTrack };
+  return { state, connected, error, addTrack, voteSkip, playNext, removeTrack };
 }

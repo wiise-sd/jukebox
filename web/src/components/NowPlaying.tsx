@@ -1,7 +1,14 @@
 import type { TrackDto } from '@jukebox/shared';
+import type { ReactNode } from 'react';
 import { Equalizer } from './Equalizer';
 
-export function NowPlaying({ track }: { track: TrackDto | null }) {
+interface Props {
+  track: TrackDto | null;
+  /** Aparece abaixo da música, enquanto há uma tocando. */
+  children?: ReactNode;
+}
+
+export function NowPlaying({ track, children }: Props) {
   return (
     <section aria-label="Tocando agora" className="panel overflow-hidden">
       {track && (
@@ -16,6 +23,7 @@ export function NowPlaying({ track }: { track: TrackDto | null }) {
           <>
             <p className="text-lg leading-snug font-bold break-words">{track.title}</p>
             <p className="text-sm text-muted">por {track.addedBy}</p>
+            {children}
           </>
         ) : (
           <p className="text-muted">Nada tocando. Escolha a primeira música!</p>

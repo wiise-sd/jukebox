@@ -83,6 +83,11 @@ function HostPanel({ token, onLogout }: { token: string; onLogout: () => void })
                   </p>
                   <p className="text-sm text-muted">por {current.addedBy}</p>
                 </div>
+                {!!state?.skipVote?.votes && (
+                  <p role="status" className="text-sm text-muted">
+                    Votos para pular: {state.skipVote.votes} de {state.skipVote.needed}
+                  </p>
+                )}
                 <button
                   type="button"
                   onClick={() => finish(current.id, 'SKIPPED')}

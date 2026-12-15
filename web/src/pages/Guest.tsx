@@ -6,6 +6,7 @@ import { LoginForm } from '../components/LoginForm';
 import { NowPlaying } from '../components/NowPlaying';
 import { QueueList } from '../components/QueueList';
 import { SearchBar } from '../components/SearchBar';
+import { SkipVoteButton } from '../components/SkipVoteButton';
 import { useRoomSocket } from '../hooks/useRoomSocket';
 import { useUserAuth } from '../hooks/useUserAuth';
 
@@ -64,7 +65,7 @@ interface RoomProps {
 
 // componente separado: o socket só conecta depois do login
 function GuestRoom({ session, onExpired, onLogout }: RoomProps) {
-  const { state, connected, error, addTrack } = useRoomSocket();
+  const { state, connected, error, addTrack, voteSkip } = useRoomSocket(session.token);
   const current = state?.currentTrack ?? null;
   const queue = state?.queue ?? [];
   const [added, setAdded] = useState(false);
@@ -88,7 +89,17 @@ function GuestRoom({ session, onExpired, onLogout }: RoomProps) {
       {/* uma coluna no celular; duas em telas largas */}
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-2">
         <div className="flex flex-col gap-5">
-          <NowPlaying track={current} />
+          <NowPlaying track={current}>
+            {current && state?.skipVote && (
+              // a key zera o "Você votou" quando a música muda
+              <SkipVoteButton
+                key={current.id}
+                {...state.skipVote}
+                disabled={!connected}
+                onVote={() => voteSkip(current.id, session.token)}
+              />
+            )}
+          </NowPlaying>
           <section className="panel flex flex-col gap-3 p-4">
             <h2 className="section-title">Adicionar música</h2>
             <div className="flex items-center justify-between gap-2">
