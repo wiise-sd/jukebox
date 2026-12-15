@@ -22,7 +22,7 @@ export function NowPlaying({ track, children }: Props) {
         {track ? (
           <>
             <p className="text-lg leading-snug font-bold break-words">{track.title}</p>
-            <p className="text-sm text-muted">por {track.addedBy}</p>
+            <p className="text-sm text-muted">por {track.addedByAvatar} {track.addedBy}</p>
             {children}
           </>
         ) : (

@@ -14,6 +14,21 @@ export const authRateLimit = rateLimit({
   limit: 10,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
+  message: { message: 'Muitas tentativas. Aguarde alguns minutos.' },
+});
+
+/**
+ * Criação de contas, para dificultar votos repetidos. Só contam as contas criadas.
+ * O limite é por IP e folgado porque, numa festa (ou atrás do proxy do Vite),
+ * todos os celulares podem chegar com o mesmo.
+ */
+export const registerRateLimit = rateLimit({
+  windowMs: 60 * 60_000,
+  limit: 30,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  skipFailedRequests: true,
+  message: { message: 'Muitas contas criadas nesta rede. Tente mais tarde.' },
 });
 
 /**
@@ -26,6 +41,7 @@ export const loginRateLimit = rateLimit({
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   skipSuccessfulRequests: true,
+  message: { message: 'Muitas tentativas. Aguarde alguns minutos.' },
   keyGenerator: (req) => {
     const parsed = nicknameSchema.safeParse(req.body?.nickname);
     const nickname = parsed.success ? parsed.data.toLowerCase() : '';

@@ -13,6 +13,12 @@
 
   --animate-equalize: equalize 900ms ease-in-out infinite alternate;
 
+  --animate-rise: rise 400ms ease-out both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(1rem); }
+  }
+
   @keyframes equalize {
     from { transform: scaleY(0.2); }
     to { transform: scaleY(1); }
@@ -110,7 +116,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-equalize {
+  .animate-equalize,
+  .animate-rise {
     animation: none;
   }
 }

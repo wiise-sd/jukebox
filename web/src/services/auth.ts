@@ -1,11 +1,19 @@
-import type { AuthHostResponse, UserLoginResponse } from '@pula-essa/shared';
+import type {
+  AuthHostResponse,
+  UserRegisterRequest,
+  UserSessionResponse,
+} from '@pula-essa/shared';
 
 export function authHost(pin: string, roomSlug = 'principal'): Promise<AuthHostResponse> {
   return post('/api/rooms/auth-host', { pin, roomSlug });
 }
 
-export function loginUser(nickname: string, pin: string): Promise<UserLoginResponse> {
+export function loginUser(nickname: string, pin: string): Promise<UserSessionResponse> {
   return post('/api/users/login', { nickname, pin });
+}
+
+export function registerUser(account: UserRegisterRequest): Promise<UserSessionResponse> {
+  return post('/api/users/register', account);
 }
 
 async function post<T>(url: string, data: unknown): Promise<T> {
@@ -19,10 +27,6 @@ async function post<T>(url: string, data: unknown): Promise<T> {
 
   if (response.ok) return response.json();
 
-  // o rate limit responde em texto, não em JSON
-  if (response.status === 429) {
-    throw new Error('Muitas tentativas. Aguarde alguns minutos.');
-  }
   const body = (await response.json().catch(() => null)) as { message?: string } | null;
   throw new Error(body?.message ?? 'Não foi possível entrar. Tente novamente.');
 }

@@ -81,7 +81,7 @@ function HostPanel({ token, onLogout }: { token: string; onLogout: () => void })
                   <p className="text-lg leading-snug font-bold break-words 2xl:text-2xl">
                     {current.title}
                   </p>
-                  <p className="text-sm text-muted">por {current.addedBy}</p>
+                  <p className="text-sm text-muted">por {current.addedByAvatar} {current.addedBy}</p>
                 </div>
                 {!!state?.skipVote?.votes && (
                   <p role="status" className="text-sm text-muted">

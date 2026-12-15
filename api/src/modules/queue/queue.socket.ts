@@ -90,8 +90,8 @@ export function registerQueueHandlers(io: AppServer, socket: AppSocket): void {
     'queue:add',
     handle(async (payload) => {
       const { userToken, ...track } = queueAddPayloadSchema.parse(payload);
-      const { nickname } = requireUser(userToken);
-      broadcast(await addTrack({ ...track, addedBy: nickname }));
+      const { nickname, avatar } = requireUser(userToken);
+      broadcast(await addTrack({ ...track, addedBy: nickname, addedByAvatar: avatar }));
     }),
   );
   socket.on(

@@ -10,11 +10,16 @@ if (!link || !nickname || !pin) {
 
 const API_URL = process.env.API_URL ?? 'http://localhost:3001';
 
-const response = await fetch(`${API_URL}/users/login`, {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ nickname, pin }),
-}).catch(() => null);
+const post = (path, body) =>
+  fetch(`${API_URL}/users/${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }).catch(() => null);
+
+let response = await post('login', { nickname, pin });
+// apelido novo: cria a conta (se o apelido já existe, o PIN é que está errado)
+if (response?.status === 401) response = await post('register', { nickname, pin, avatar: '🎵' });
 
 if (!response?.ok) {
   console.error(response ? `Login recusado (${response.status})` : 'Não foi possível conectar na API');

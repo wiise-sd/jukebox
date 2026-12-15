@@ -31,7 +31,7 @@ export function QueueList({ tracks, onRemove }: Props) {
             <p className="line-clamp-2 text-sm leading-snug font-medium break-words">
               {track.title}
             </p>
-            <p className="truncate text-xs text-muted">por {track.addedBy}</p>
+            <p className="truncate text-xs text-muted">por {track.addedByAvatar} {track.addedBy}</p>
           </div>
           {onRemove && (
             <button

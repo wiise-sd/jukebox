@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AVATARS } from '../avatars.js';
 
 // POST /rooms/auth-host
 export const authHostRequestSchema = z.object({
@@ -25,13 +26,20 @@ export const nicknameSchema = z
 
 export const userLoginRequestSchema = z.object({
   nickname: nicknameSchema,
-  pin: z.string().regex(/^\d{4,8}$/, 'PIN deve ter de 4 a 8 números'),
+  // o cadastro cria PINs de 4; o login aceita até 8 por causa de contas anteriores
+  pin: z.string().regex(/^\d{4,8}$/, 'PIN inválido'),
 });
 
-export const userLoginResponseSchema = z.object({
+// POST /users/register
+export const userRegisterRequestSchema = z.object({
+  nickname: nicknameSchema,
+  pin: z.string().regex(/^\d{4}$/, 'PIN deve ter 4 números'),
+  avatar: z.enum(AVATARS),
+});
+
+export const userSessionResponseSchema = z.object({
   token: z.string(),
-  user: z.object({ id: z.string().uuid(), nickname: z.string() }),
-  created: z.boolean(), // true quando a conta acabou de ser criada
+  user: z.object({ id: z.string().uuid(), nickname: z.string(), avatar: z.string() }),
 });
 
 // GET /youtube/search?q=...
@@ -54,6 +62,7 @@ export const youtubeSearchResponseSchema = z.object({
 export type AuthHostRequest = z.infer<typeof authHostRequestSchema>;
 export type AuthHostResponse = z.infer<typeof authHostResponseSchema>;
 export type UserLoginRequest = z.infer<typeof userLoginRequestSchema>;
-export type UserLoginResponse = z.infer<typeof userLoginResponseSchema>;
+export type UserRegisterRequest = z.infer<typeof userRegisterRequestSchema>;
+export type UserSessionResponse = z.infer<typeof userSessionResponseSchema>;
 export type YouTubeSearchResult = z.infer<typeof youtubeSearchResultSchema>;
 export type YouTubeSearchResponse = z.infer<typeof youtubeSearchResponseSchema>;

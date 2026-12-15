@@ -42,6 +42,7 @@ export const trackDtoSchema = z.object({
   title: z.string(),
   thumbnailUrl: z.string().url(),
   addedBy: z.string(),
+  addedByAvatar: z.string().nullable(), // nulo nas músicas anteriores aos avatares
   status: z.enum(['QUEUED', 'PLAYING', 'PLAYED', 'SKIPPED']),
   position: z.number().int(),
   createdAt: z.string().datetime(),

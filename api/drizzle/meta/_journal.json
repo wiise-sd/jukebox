@@ -15,6 +15,13 @@
       "when": 1797296583964,
       "tag": "0001_icy_daredevil",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797305918628,
+      "tag": "0002_black_colonel_america",
+      "breakpoints": true
     }
   ]
 }

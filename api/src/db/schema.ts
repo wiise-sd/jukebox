@@ -30,6 +30,7 @@ export const users = pgTable('users', {
   // em minúsculas: é o que impede "Ana" e "ana" de serem duas contas
   nicknameKey: varchar('nickname_key', { length: 40 }).notNull().unique(),
   pinHash: text('pin_hash').notNull(),
+  avatar: varchar('avatar', { length: 16 }).default('🎵').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
@@ -44,6 +45,7 @@ export const queueItems = pgTable(
     title: varchar('title', { length: 255 }).notNull(),
     thumbnailUrl: text('thumbnail_url').notNull(),
     addedBy: varchar('added_by', { length: 40 }).notNull(),
+    addedByAvatar: varchar('added_by_avatar', { length: 16 }),
     status: queueStatusEnum('status').default('QUEUED').notNull(),
     position: integer('position').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),

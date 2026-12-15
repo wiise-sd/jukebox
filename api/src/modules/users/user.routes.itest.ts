@@ -9,8 +9,6 @@ import { like } from 'drizzle-orm';
 import { app } from '../../app.js';
 import { db } from '../../config/database.js';
 import { users } from '../../db/schema.js';
-import { userRepository } from './user.repository.js';
-import { loginUser } from './user.service.js';
 
 const PREFIX = `t-${randomUUID().slice(0, 8)}`;
 let server: Server;
@@ -26,47 +24,51 @@ after(async () => {
   await db.$client.end();
 });
 
-async function login(nickname: string, pin: string) {
+async function post(path: 'login' | 'register', body: object) {
   const { port } = server.address() as AddressInfo;
-  const response = await fetch(`http://localhost:${port}/users/login`, {
+  const response = await fetch(`http://localhost:${port}/users/${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ nickname, pin }),
+    body: JSON.stringify(body),
   });
   return response.status;
 }
 
-test('cria a conta, entra de novo e recusa o PIN errado', async () => {
-  assert.equal(await login(`${PREFIX} Ana`, '1234'), 201);
-  assert.equal(await login(`  ${PREFIX.toUpperCase()}   ANA `, '1234'), 200);
+const login = (nickname: string, pin: string) => post('login', { nickname, pin });
+const register = (nickname: string, pin = '1234') =>
+  post('register', { nickname, pin, avatar: '🎸' });
+
+test('cadastra, entra e recusa o que não confere', async () => {
+  assert.equal(await login(`${PREFIX} Ana`, '1234'), 401); // ainda não existe
+  assert.equal(await register(`${PREFIX} Ana`), 201);
+  assert.equal(await register(`  ${PREFIX.toUpperCase()}   ANA `), 409);
+  assert.equal(await login(`${PREFIX} ana`, '1234'), 200);
   assert.equal(await login(`${PREFIX} Ana`, '9999'), 401);
-  assert.equal(await login(`${PREFIX} Ana`, 'abcd'), 400);
+  assert.equal(await register(`${PREFIX} Eva`, '12345'), 400);
 });
 
-test('dois cadastros simultâneos criam uma conta só', async (t) => {
-  // força a disputa: as duas primeiras consultas respondem "não existe", como se
-  // ambas tivessem lido antes de alguém gravar. Sem isso o resultado depende da sorte
-  const find = userRepository.findByKey;
-  let calls = 0;
-  t.mock.method(userRepository, 'findByKey', async (key: string) =>
-    ++calls <= 2 ? undefined : find(key),
-  );
-
-  const results = await Promise.allSettled([
-    loginUser({ nickname: `${PREFIX} Bia`, pin: '1111' }),
-    loginUser({ nickname: `${PREFIX} Bia`, pin: '2222' }),
-  ]);
-
-  assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);
-  const [refused] = results.filter((r) => r.status === 'rejected');
-  assert.equal(refused?.reason.statusCode, 401);
+// quem garante é o UNIQUE do banco, sem consulta antes: não há janela para corrida
+test('dois cadastros simultâneos criam uma conta só', async () => {
+  const statuses = await Promise.all([register(`${PREFIX} Bia`), register(`${PREFIX} Bia`)]);
+  assert.deepEqual(statuses.sort(), [201, 409]);
 });
 
 test('muitos erros bloqueiam só aquele apelido', async () => {
   const caio = `${PREFIX} Caio`;
-  await login(caio, '1234');
+  await register(caio);
 
   for (let i = 0; i < 10; i++) assert.equal(await login(caio, '0000'), 401);
   assert.equal(await login(caio, '1234'), 429);
-  assert.equal(await login(`${PREFIX} Duda`, '1234'), 201);
+  assert.equal(await register(`${PREFIX} Duda`), 201);
+  assert.equal(await login(`${PREFIX} Duda`, '1234'), 200);
+});
+
+// fica por último: gasta o limite de criação deste IP
+test('limita as contas criadas por IP, sem contar as recusadas', async () => {
+  const statuses: number[] = [];
+  for (let i = 0; i < 31; i++) statuses.push(await register(`${PREFIX} n${i}`));
+
+  // Ana, Bia, Caio e Duda já contaram: restam 26 das 30
+  assert.equal(statuses.filter((status) => status === 201).length, 26);
+  assert.equal(statuses.at(-1), 429);
 });

@@ -24,12 +24,14 @@ interface NewTrack {
   roomSlug: string;
   youtubeUrlOrId: string;
   addedBy: string; // apelido de quem está logado
+  addedByAvatar?: string;
 }
 
 export async function addTrack({
   roomSlug,
   youtubeUrlOrId,
   addedBy,
+  addedByAvatar,
 }: NewTrack): Promise<RoomStateEvent> {
   const room = await findRoom(roomSlug);
   // a chamada ao YouTube fica fora da trava: ninguém espera pela rede de outra pessoa
@@ -58,6 +60,7 @@ export async function addTrack({
       ...video,
       roomId: room.id,
       addedBy,
+      addedByAvatar,
       position: await repo.nextPosition(tx, room.id),
     });
     await startIfIdle(tx, room.id);
@@ -174,13 +177,15 @@ async function buildState(executor: Executor, room: Room): Promise<RoomStateEven
 
 // só o que os clientes precisam ver; datas viram texto para viajar no JSON
 function toDto(item: QueueItem): TrackDto {
-  const { id, youtubeVideoId, title, thumbnailUrl, addedBy, status, position, createdAt } = item;
+  const { id, youtubeVideoId, title, thumbnailUrl, addedBy, addedByAvatar } = item;
+  const { status, position, createdAt } = item;
   return {
     id,
     youtubeVideoId,
     title,
     thumbnailUrl,
     addedBy,
+    addedByAvatar,
     status,
     position,
     createdAt: createdAt.toISOString(),

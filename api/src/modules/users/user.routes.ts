@@ -1,11 +1,14 @@
 import { Router } from 'express';
-import { loginRateLimit } from '../../shared/middlewares/rateLimit.js';
-import { userLoginRequestSchema } from './user.schema.js';
-import { loginUser } from './user.service.js';
+import { loginRateLimit, registerRateLimit } from '../../shared/middlewares/rateLimit.js';
+import { userLoginRequestSchema, userRegisterRequestSchema } from './user.schema.js';
+import { loginUser, registerUser } from './user.service.js';
 
 export const userRoutes = Router();
 
+userRoutes.post('/register', registerRateLimit, async (req, res) => {
+  res.status(201).json(await registerUser(userRegisterRequestSchema.parse(req.body)));
+});
+
 userRoutes.post('/login', loginRateLimit, async (req, res) => {
-  const result = await loginUser(userLoginRequestSchema.parse(req.body));
-  res.status(result.created ? 201 : 200).json(result);
+  res.json(await loginUser(userLoginRequestSchema.parse(req.body)));
 });

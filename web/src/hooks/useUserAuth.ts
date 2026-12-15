@@ -1,11 +1,13 @@
+import type { UserRegisterRequest, UserSessionResponse } from '@pula-essa/shared';
 import { useCallback, useState } from 'react';
-import { isTokenExpired, loginUser } from '../services/auth';
+import { isTokenExpired, loginUser, registerUser } from '../services/auth';
 
 const STORAGE_KEY = 'jukebox:user';
 
 interface Session {
   token: string;
   nickname: string;
+  avatar?: string; // sessões salvas antes dos avatares não têm
 }
 
 function readStoredSession(): Session | null {
@@ -21,17 +23,27 @@ function readStoredSession(): Session | null {
 export function useUserAuth() {
   const [session, setSession] = useState(readStoredSession);
 
-  const login = useCallback(async (nickname: string, pin: string) => {
-    const { token, user } = await loginUser(nickname, pin);
-    const next = { token, nickname: user.nickname };
+  const start = useCallback(({ token, user }: UserSessionResponse) => {
+    const next = { token, nickname: user.nickname, avatar: user.avatar };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     setSession(next);
   }, []);
+
+  const login = useCallback(
+    async (nickname: string, pin: string) => start(await loginUser(nickname, pin)),
+    [start],
+  );
+
+  const register = useCallback(
+    async (nickname: string, pin: string, avatar: UserRegisterRequest['avatar']) =>
+      start(await registerUser({ nickname, pin, avatar })),
+    [start],
+  );
 
   const logout = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
     setSession(null);
   }, []);
 
-  return { session, login, logout };
+  return { session, login, register, logout };
 }
