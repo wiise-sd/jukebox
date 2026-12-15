@@ -7,5 +7,5 @@ export default defineConfig({
   outDir: 'dist',
   clean: true,
   // shared é distribuído em TypeScript: precisa ir dentro do bundle
-  noExternal: ['@jukebox/shared'],
+  noExternal: ['@pula-essa/shared'],
 });

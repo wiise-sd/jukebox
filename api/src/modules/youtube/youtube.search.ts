@@ -1,4 +1,4 @@
-import type { YouTubeSearchResponse } from '@jukebox/shared';
+import type { YouTubeSearchResponse } from '@pula-essa/shared';
 import { env } from '../../config/env.js';
 import { AppError } from '../../shared/errors/AppError.js';
 import { searchCache } from './youtube.cache.js';

@@ -1,4 +1,4 @@
-import type { ErrorNotification } from '@jukebox/shared';
+import type { ErrorNotification } from '@pula-essa/shared';
 
 export class AppError extends Error {
   constructor(

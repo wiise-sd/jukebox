@@ -1,5 +1,5 @@
 {
-  "name": "jukebox-web",
+  "name": "pula-essa-web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
   "dependencies": {
     "@fontsource-variable/space-grotesk": "^5.3.1",
     "@fontsource/audiowide": "^5.3.1",
-    "@jukebox/shared": "*",
+    "@pula-essa/shared": "*",
     "qrcode.react": "^4.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

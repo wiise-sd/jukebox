@@ -4,7 +4,7 @@ import type {
   PlayerNextPayload,
   RoomStateEvent,
   ServerToClientEvents,
-} from '@jukebox/shared';
+} from '@pula-essa/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 

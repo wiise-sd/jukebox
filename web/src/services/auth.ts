@@ -1,4 +1,4 @@
-import type { AuthHostResponse, UserLoginResponse } from '@jukebox/shared';
+import type { AuthHostResponse, UserLoginResponse } from '@pula-essa/shared';
 
 export function authHost(pin: string, roomSlug = 'principal'): Promise<AuthHostResponse> {
   return post('/api/rooms/auth-host', { pin, roomSlug });

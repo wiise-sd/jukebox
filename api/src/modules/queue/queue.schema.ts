@@ -5,4 +5,4 @@ export {
   queueRemovePayloadSchema,
   roomJoinPayloadSchema,
   voteSkipPayloadSchema,
-} from '@jukebox/shared';
+} from '@pula-essa/shared';

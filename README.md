@@ -1,4 +1,6 @@
-# Jukebox Colaborativo (YouTube)
+# Pula Essa
+
+Jukebox colaborativo com YouTube: os convidados adicionam músicas pelo celular e o host toca.
 
 Arquitetura e decisões em [.docs/plan.md](.docs/plan.md).
 

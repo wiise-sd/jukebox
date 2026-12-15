@@ -1,4 +1,4 @@
-import { youtubeSearchQuerySchema } from '@jukebox/shared';
+import { youtubeSearchQuerySchema } from '@pula-essa/shared';
 import { Router } from 'express';
 import { searchRateLimit } from '../../shared/middlewares/rateLimit.js';
 import { searchWithCache } from './youtube.search.js';

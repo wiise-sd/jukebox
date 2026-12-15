@@ -14,7 +14,7 @@ export function AppHeader({ playing = false, connected, children }: Props) {
       <div className="flex items-center gap-3">
         <Equalizer active={playing} className="h-7" />
         <h1 className="bg-linear-to-r from-neon via-pulse to-beat bg-clip-text font-display text-2xl text-transparent sm:text-3xl">
-          Jukebox
+          Pula Essa
         </h1>
       </div>
 

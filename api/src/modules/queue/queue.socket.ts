@@ -3,7 +3,7 @@ import type {
   ErrorNotification,
   RoomStateEvent,
   ServerToClientEvents,
-} from '@jukebox/shared';
+} from '@pula-essa/shared';
 import type { Server, Socket } from 'socket.io';
 import { ZodError } from 'zod';
 import { env } from '../../config/env.js';

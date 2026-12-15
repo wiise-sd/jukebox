@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, mock, test } from 'node:test';
-import type { ErrorNotification, RoomStateEvent } from '@jukebox/shared';
+import type { ErrorNotification, RoomStateEvent } from '@pula-essa/shared';
 import { eq } from 'drizzle-orm';
 import jwt from 'jsonwebtoken';
 import { Server } from 'socket.io';

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { PlayerNextPayload } from '@jukebox/shared';
+import type { PlayerNextPayload } from '@pula-essa/shared';
 import { AppHeader } from '../components/AppHeader';
 import { Equalizer } from '../components/Equalizer';
 import { GuestQrCode } from '../components/GuestQrCode';

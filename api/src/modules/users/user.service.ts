@@ -1,4 +1,4 @@
-import type { UserLoginRequest, UserLoginResponse } from '@jukebox/shared';
+import type { UserLoginRequest, UserLoginResponse } from '@pula-essa/shared';
 import jwt from 'jsonwebtoken';
 import { env } from '../../config/env.js';
 import { AppError } from '../../shared/errors/AppError.js';

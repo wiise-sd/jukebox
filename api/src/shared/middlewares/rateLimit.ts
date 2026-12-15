@@ -1,4 +1,4 @@
-import { nicknameSchema } from '@jukebox/shared';
+import { nicknameSchema } from '@pula-essa/shared';
 import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 
 export const apiRateLimit = rateLimit({

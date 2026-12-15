@@ -1,4 +1,4 @@
-import type { PlayerNextPayload, TrackDto } from '@jukebox/shared';
+import type { PlayerNextPayload, TrackDto } from '@pula-essa/shared';
 import { useEffect, useRef, useState } from 'react';
 
 declare global {

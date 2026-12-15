@@ -1,4 +1,4 @@
-import type { YouTubeSearchResult } from '@jukebox/shared';
+import type { YouTubeSearchResult } from '@pula-essa/shared';
 import { LRUCache } from 'lru-cache';
 
 // guarda até 200 buscas por 6 horas; quando enche, sai a menos usada

@@ -42,7 +42,7 @@ export function Guest() {
         <div className="flex flex-col items-center gap-2 text-center">
           <Equalizer active className="h-8" />
           <h1 className="bg-linear-to-r from-neon via-pulse to-beat bg-clip-text font-display text-3xl text-transparent">
-            Jukebox
+            Pula Essa
           </h1>
           <p className="text-sm text-muted">Entre para escolher as músicas</p>
         </div>

@@ -1,4 +1,4 @@
-import type { TrackDto } from '@jukebox/shared';
+import type { TrackDto } from '@pula-essa/shared';
 import type { ReactNode } from 'react';
 import { Equalizer } from './Equalizer';
 

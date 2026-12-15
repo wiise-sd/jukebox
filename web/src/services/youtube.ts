@@ -1,4 +1,4 @@
-import type { YouTubeSearchResponse } from '@jukebox/shared';
+import type { YouTubeSearchResponse } from '@pula-essa/shared';
 
 export async function searchYouTube(query: string): Promise<YouTubeSearchResponse> {
   const response = await fetch(`/api/youtube/search?${new URLSearchParams({ q: query })}`).catch(

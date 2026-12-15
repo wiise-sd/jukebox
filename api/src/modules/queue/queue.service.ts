@@ -3,7 +3,7 @@ import type {
   QueueRemovePayload,
   RoomStateEvent,
   TrackDto,
-} from '@jukebox/shared';
+} from '@pula-essa/shared';
 import { db } from '../../config/database.js';
 import type { QueueItem, Room } from '../../db/schema.js';
 import { AppError } from '../../shared/errors/AppError.js';

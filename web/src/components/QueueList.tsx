@@ -1,4 +1,4 @@
-import type { TrackDto } from '@jukebox/shared';
+import type { TrackDto } from '@pula-essa/shared';
 
 interface Props {
   tracks: TrackDto[];

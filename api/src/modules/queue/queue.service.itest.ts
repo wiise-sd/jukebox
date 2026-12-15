@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, beforeEach, mock, test } from 'node:test';
-import type { RoomStateEvent } from '@jukebox/shared';
-import { roomStateEventSchema } from '@jukebox/shared';
+import type { RoomStateEvent } from '@pula-essa/shared';
+import { roomStateEventSchema } from '@pula-essa/shared';
 import { eq, like } from 'drizzle-orm';
 import { db } from '../../config/database.js';
 import { rooms } from '../../db/schema.js';

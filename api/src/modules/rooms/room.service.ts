@@ -1,4 +1,4 @@
-import type { AuthHostRequest, AuthHostResponse } from '@jukebox/shared';
+import type { AuthHostRequest, AuthHostResponse } from '@pula-essa/shared';
 import jwt from 'jsonwebtoken';
 import { env } from '../../config/env.js';
 import { AppError } from '../../shared/errors/AppError.js';

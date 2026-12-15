@@ -1,4 +1,4 @@
-import type { YouTubeSearchResult } from '@jukebox/shared';
+import type { YouTubeSearchResult } from '@pula-essa/shared';
 import { useState, type FormEvent } from 'react';
 import { searchYouTube } from '../services/youtube';
 
