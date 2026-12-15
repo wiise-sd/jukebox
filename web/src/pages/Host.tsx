@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { PlayerNextPayload } from '@jukebox/shared';
+import { AppHeader } from '../components/AppHeader';
+import { Equalizer } from '../components/Equalizer';
 import { GuestQrCode } from '../components/GuestQrCode';
 import { PinForm } from '../components/PinForm';
 import { QueueList } from '../components/QueueList';
@@ -11,9 +13,15 @@ export function Host() {
   const { token, login, logout } = useHostAuth();
 
   return (
-    <main className="min-h-dvh bg-neutral-950 p-4 text-neutral-50">
-      <h1 className="mb-4 text-2xl font-bold">Jukebox — Player (Host)</h1>
-      {token ? <HostPanel token={token} onLogout={logout} /> : <PinForm onSubmit={login} />}
+    <main className="mx-auto flex max-w-[110rem] flex-col gap-5 p-4 lg:p-8">
+      {token ? (
+        <HostPanel token={token} onLogout={logout} />
+      ) : (
+        <>
+          <AppHeader />
+          <PinForm onSubmit={login} />
+        </>
+      )}
     </main>
   );
 }
@@ -35,49 +43,80 @@ function HostPanel({ token, onLogout }: { token: string; onLogout: () => void })
     [playNext, token],
   );
 
+  const queue = state?.queue ?? [];
+
   return (
-    <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-      <section className="flex flex-col gap-3">
-        {started ? (
-          <YouTubePlayer track={current} onFinish={finish} />
-        ) : (
-          <button
-            type="button"
-            onClick={() => setStarted(true)}
-            className="aspect-video w-full rounded bg-emerald-600 text-2xl font-bold"
-          >
-            ▶ Iniciar Player
-          </button>
-        )}
-
-        {current ? (
-          <div className="flex items-center justify-between gap-3">
-            <p>
-              <span className="font-bold">{current.title}</span>
-              <span className="text-neutral-400"> · por {current.addedBy}</span>
-            </p>
-            <button
-              type="button"
-              onClick={() => finish(current.id, 'SKIPPED')}
-              className="rounded bg-neutral-800 px-4 py-2"
-            >
-              Pular
-            </button>
-          </div>
-        ) : (
-          <p className="text-neutral-400">Nada tocando.</p>
-        )}
-        {error && <p className="text-red-400">{error.message}</p>}
-      </section>
-
-      <aside className="flex flex-col gap-4">
-        <p className="text-neutral-400">{connected ? 'Conectado' : 'Conectando…'}</p>
-        <QueueList tracks={state?.queue ?? []} onRemove={(itemId) => removeTrack(token, itemId)} />
-        <GuestQrCode />
-        <button type="button" onClick={onLogout} className="self-start underline">
+    <>
+      <AppHeader playing={current !== null} connected={connected}>
+        <button type="button" onClick={onLogout} className="btn-ghost text-sm">
           Sair
         </button>
-      </aside>
-    </div>
+      </AppHeader>
+
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <section className="flex flex-col gap-4">
+          {started ? (
+            <YouTubePlayer track={current} onFinish={finish} />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setStarted(true)}
+              className="panel group flex aspect-video w-full flex-col items-center justify-center gap-4 hover:border-neon"
+            >
+              <span className="grid size-20 place-items-center rounded-full bg-linear-to-br from-neon via-pulse to-beat text-base shadow-[0_0_40px] shadow-pulse/50 transition group-hover:scale-105 motion-reduce:transform-none">
+                <svg viewBox="0 0 24 24" className="ml-1 size-9 text-[#070714]" fill="currentColor">
+                  <path d="M7 4l13 8-13 8z" />
+                </svg>
+              </span>
+              <span className="font-display text-xl sm:text-2xl">Iniciar Player</span>
+            </button>
+          )}
+
+          <div className="panel flex flex-wrap items-center gap-4 p-4">
+            <Equalizer active={current !== null} className="h-10" />
+            {current ? (
+              <>
+                <div className="min-w-0 flex-1 basis-48">
+                  <h2 className="section-title">Tocando agora</h2>
+                  <p className="text-lg leading-snug font-bold break-words 2xl:text-2xl">
+                    {current.title}
+                  </p>
+                  <p className="text-sm text-muted">por {current.addedBy}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => finish(current.id, 'SKIPPED')}
+                  className="btn-ghost flex items-center gap-2"
+                >
+                  Pular
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="currentColor">
+                    <path d="M5 5l10 7-10 7zM16 5h3v14h-3z" />
+                  </svg>
+                </button>
+              </>
+            ) : (
+              <p className="text-muted">Nada tocando.</p>
+            )}
+          </div>
+          {error && (
+            <p role="alert" className="text-beat">
+              {error.message}
+            </p>
+          )}
+        </section>
+
+        <aside className="flex flex-col gap-5">
+          <section className="panel flex flex-col gap-3 p-4">
+            <h2 className="section-title">
+              Próximas <span className="text-muted">({queue.length})</span>
+            </h2>
+            <div className="lg:max-h-[36vh] lg:overflow-y-auto">
+              <QueueList tracks={queue} onRemove={(itemId) => removeTrack(token, itemId)} />
+            </div>
+          </section>
+          <GuestQrCode />
+        </aside>
+      </div>
+    </>
   );
 }

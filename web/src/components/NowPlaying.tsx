@@ -1,0 +1,26 @@
+import type { TrackDto } from '@jukebox/shared';
+import { Equalizer } from './Equalizer';
+
+export function NowPlaying({ track }: { track: TrackDto | null }) {
+  return (
+    <section aria-label="Tocando agora" className="panel overflow-hidden">
+      {track && (
+        <img src={track.thumbnailUrl} alt="" className="aspect-video w-full object-cover" />
+      )}
+      <div className="flex flex-col gap-1 p-4">
+        <div className="flex items-center justify-between">
+          <h2 className="section-title">Tocando agora</h2>
+          <Equalizer active={track !== null} />
+        </div>
+        {track ? (
+          <>
+            <p className="text-lg leading-snug font-bold break-words">{track.title}</p>
+            <p className="text-sm text-muted">por {track.addedBy}</p>
+          </>
+        ) : (
+          <p className="text-muted">Nada tocando. Escolha a primeira música!</p>
+        )}
+      </div>
+    </section>
+  );
+}

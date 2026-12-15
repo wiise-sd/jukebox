@@ -19,8 +19,10 @@ export function PinForm({ onSubmit }: { onSubmit: (pin: string) => Promise<void>
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 flex max-w-xs flex-col gap-3">
-      <label htmlFor="pin">PIN do host</label>
+    <form onSubmit={handleSubmit} className="panel mx-auto mt-[12vh] flex w-full max-w-sm flex-col gap-4 p-6">
+      <label htmlFor="pin" className="section-title text-center">
+        PIN do host
+      </label>
       <input
         id="pin"
         type="password"
@@ -28,17 +30,17 @@ export function PinForm({ onSubmit }: { onSubmit: (pin: string) => Promise<void>
         autoComplete="current-password"
         value={pin}
         onChange={(event) => setPin(event.target.value)}
-        className="rounded bg-neutral-800 p-3 text-lg"
+        className="field text-center font-display tracking-[0.5em]"
       />
       <button
         type="submit"
         disabled={sending || pin.length < 4}
-        className="rounded bg-emerald-600 p-3 font-bold disabled:opacity-50"
+        className="btn-primary"
       >
         {sending ? 'Entrando…' : 'Entrar'}
       </button>
       {error && (
-        <p role="alert" className="text-red-400">
+        <p role="alert" className="text-center text-sm text-beat">
           {error}
         </p>
       )}

@@ -1,41 +1,40 @@
 import { AddTrackForm } from '../components/AddTrackForm';
+import { AppHeader } from '../components/AppHeader';
+import { NowPlaying } from '../components/NowPlaying';
 import { QueueList } from '../components/QueueList';
 import { useRoomSocket } from '../hooks/useRoomSocket';
 
 export function Guest() {
   const { state, connected, error, addTrack } = useRoomSocket();
-  const current = state?.currentTrack;
+  const current = state?.currentTrack ?? null;
+  const queue = state?.queue ?? [];
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 bg-neutral-950 p-4 text-neutral-50">
-      <header>
-        <h1 className="text-2xl font-bold">Jukebox</h1>
-        {!connected && <p className="text-amber-400">Conectando…</p>}
-      </header>
+    <main className="mx-auto flex max-w-md flex-col gap-5 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:max-w-5xl lg:p-8">
+      <AppHeader playing={current !== null} connected={connected} />
 
-      <section aria-label="Tocando agora" className="rounded bg-neutral-900 p-3">
-        <p className="text-sm text-neutral-400">Tocando agora</p>
-        {current ? (
-          <p>
-            <span className="font-bold">{current.title}</span>
-            <span className="text-neutral-400"> · por {current.addedBy}</span>
-          </p>
-        ) : (
-          <p>Nada tocando.</p>
-        )}
-      </section>
+      {/* uma coluna no celular; duas em telas largas */}
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-2">
+        <div className="flex flex-col gap-5">
+          <NowPlaying track={current} />
+          <section className="panel flex flex-col gap-3 p-4">
+            <h2 className="section-title">Adicionar música</h2>
+            <AddTrackForm onAdd={addTrack} />
+            {error && (
+              <p role="alert" className="text-sm text-beat">
+                {error.message}
+              </p>
+            )}
+          </section>
+        </div>
 
-      <AddTrackForm onAdd={addTrack} />
-      {error && (
-        <p role="alert" className="text-red-400">
-          {error.message}
-        </p>
-      )}
-
-      <section className="flex flex-col gap-2">
-        <h2 className="font-bold">Próximas</h2>
-        <QueueList tracks={state?.queue ?? []} />
-      </section>
+        <section className="panel flex flex-col gap-3 p-4">
+          <h2 className="section-title">
+            Próximas <span className="text-muted">({queue.length})</span>
+          </h2>
+          <QueueList tracks={queue} />
+        </section>
+      </div>
     </main>
   );
 }

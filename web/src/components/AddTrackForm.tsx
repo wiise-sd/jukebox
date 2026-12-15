@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
 
 const NAME_KEY = 'jukebox:nickname';
-const INPUT = 'rounded bg-neutral-800 p-3 text-lg';
 
 export function AddTrackForm({ onAdd }: { onAdd: (link: string, name: string) => Promise<boolean> }) {
   const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? '');
@@ -33,7 +32,7 @@ export function AddTrackForm({ onAdd }: { onAdd: (link: string, name: string) =>
         maxLength={40}
         value={name}
         onChange={(event) => setName(event.target.value)}
-        className={INPUT}
+        className="field"
       />
       <input
         aria-label="Link do YouTube"
@@ -44,17 +43,17 @@ export function AddTrackForm({ onAdd }: { onAdd: (link: string, name: string) =>
           setLink(event.target.value);
           setAdded(false);
         }}
-        className={INPUT}
+        className="field"
       />
       <button
         type="submit"
         disabled={!canSend}
-        className="rounded bg-emerald-600 p-3 font-bold disabled:opacity-50"
+        className="btn-primary"
       >
         {sending ? 'Adicionando…' : 'Adicionar à fila'}
       </button>
       {added && (
-        <p role="status" className="text-emerald-400">
+        <p role="status" className="text-sm text-emerald-400">
           Música adicionada!
         </p>
       )}

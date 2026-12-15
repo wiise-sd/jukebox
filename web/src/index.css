@@ -1,1 +1,116 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Audiowide", var(--font-sans);
+
+  --color-base: #070714;
+  --color-surface: #111127;
+  --color-neon: #22d3ee;
+  --color-pulse: #a855f7;
+  --color-beat: #ec4899;
+  --color-muted: #a5a8c8;
+
+  --animate-equalize: equalize 900ms ease-in-out infinite alternate;
+
+  @keyframes equalize {
+    from { transform: scaleY(0.2); }
+    to { transform: scaleY(1); }
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-base);
+    color: #f4f4ff;
+    font-family: var(--font-sans);
+  }
+
+  /* brilho nos cantos e grade discreta ao fundo */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(60rem 40rem at 0% 0%, rgb(168 85 247 / 0.18), transparent 60%),
+      radial-gradient(50rem 40rem at 100% 100%, rgb(34 211 238 / 0.14), transparent 60%),
+      linear-gradient(rgb(255 255 255 / 0.03) 1px, transparent 1px) 0 0 / 100% 2.5rem,
+      linear-gradient(90deg, rgb(255 255 255 / 0.03) 1px, transparent 1px) 0 0 / 2.5rem 100%;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-neon);
+    outline-offset: 2px;
+  }
+}
+
+@utility panel {
+  border-radius: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: rgb(17 17 39 / 0.75);
+  backdrop-filter: blur(12px);
+}
+
+@utility field {
+  width: 100%;
+  min-height: 3rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(7 7 20 / 0.7);
+  padding: 0.75rem 1rem;
+  font-size: 1rem; /* menos que 16px faz o iOS dar zoom no campo */
+  &:focus {
+    border-color: var(--color-neon);
+  }
+}
+
+@utility btn-primary {
+  min-height: 3rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(90deg, var(--color-neon), var(--color-pulse), var(--color-beat));
+  padding: 0.75rem 1.25rem;
+  font-weight: 700;
+  color: #070714;
+  &:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+  &:disabled {
+    background: rgb(255 255 255 / 0.08);
+    color: var(--color-muted);
+  }
+}
+
+@utility btn-ghost {
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  padding: 0.5rem 1rem;
+  &:hover {
+    border-color: var(--color-neon);
+    color: var(--color-neon);
+  }
+}
+
+@utility section-title {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-neon);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-equalize {
+    animation: none;
+  }
+}

@@ -95,7 +95,7 @@ export function YouTubePlayer({ track, onFinish }: Props) {
   }, [player, itemId, videoId]);
 
   if (failed) {
-    return <p role="alert">Não foi possível carregar o player. Recarregue a página.</p>;
+    return <p role="alert" className="panel p-6 text-center text-beat">Não foi possível carregar o player. Recarregue a página.</p>;
   }
-  return <div ref={containerRef} className="aspect-video w-full bg-black" />;
+  return <div ref={containerRef} className="aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-[0_0_60px_-15px] shadow-pulse/60" />;
 }
