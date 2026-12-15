@@ -16,8 +16,10 @@ import {
   queueAddPayloadSchema,
   queueRemovePayloadSchema,
   roomJoinPayloadSchema,
+  voteSkipPayloadSchema,
 } from './queue.schema.js';
-import { addTrack, getRoomState, playNext, removeTrack } from './queue.service.js';
+import { addTrack, getRoomState, playNext, removeTrack, voteSkip } from './queue.service.js';
+import * as skipVotes from './skipVotes.js';
 
 export type AppServer = Server<ClientToServerEvents, ServerToClientEvents>;
 type AppSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
@@ -35,6 +37,12 @@ export function registerQueueHandlers(io: AppServer, socket: AppSocket): void {
   const broadcast = (state: RoomStateEvent) => {
     io.to(state.roomSlug).emit('room:state', state);
   };
+
+  // uma conexão é uma pessoa só: vale a do primeiro room:join com token
+  let presence: { roomSlug: string; userId: string } | undefined;
+  socket.on('disconnect', () => {
+    if (presence) skipVotes.leave(presence.roomSlug, presence.userId);
+  });
 
   /** Um erro vira aviso só para quem pediu; nada escapa e derruba o processo. */
   const handle =
@@ -57,11 +65,24 @@ export function registerQueueHandlers(io: AppServer, socket: AppSocket): void {
   socket.on(
     'room:join',
     handle(async (payload) => {
-      const { roomSlug } = roomJoinPayloadSchema.parse(payload);
+      const { roomSlug, userToken } = roomJoinPayloadSchema.parse(payload);
       const state = await getRoomState(roomSlug);
       await socket.join(state.roomSlug);
+
+      // token ruim não impede de assistir; o erro aparece quando a pessoa tentar agir
+      const user = userToken ? readUserToken(userToken) : null;
+      // se caiu durante a espera, o disconnect já passou e ela ficaria presa na sala
+      const arrived = !!user && !presence && socket.connected;
+      if (arrived) {
+        presence = { roomSlug: state.roomSlug, userId: user.id };
+        skipVotes.enter(presence.roomSlug, presence.userId);
+      }
+
       // lê de novo já dentro da sala, para não perder uma mudança feita no meio
-      socket.emit('room:state', await getRoomState(roomSlug));
+      const fresh = await getRoomState(roomSlug);
+      // chegou alguém: o número de votos necessários pode ter mudado para todos
+      if (arrived) broadcast(fresh);
+      else socket.emit('room:state', fresh);
     }),
   );
 
@@ -71,6 +92,18 @@ export function registerQueueHandlers(io: AppServer, socket: AppSocket): void {
       const { userToken, ...track } = queueAddPayloadSchema.parse(payload);
       const { nickname } = requireUser(userToken);
       broadcast(await addTrack({ ...track, addedBy: nickname }));
+    }),
+  );
+  socket.on(
+    'vote:skip',
+    handle(async (payload) => {
+      const { userToken, ...vote } = voteSkipPayloadSchema.parse(payload);
+      const { id } = requireUser(userToken);
+      // a presença registrada tem de ser a desta conexão, e não a de outra da mesma conta
+      if (presence?.userId !== id || presence.roomSlug !== vote.roomSlug) {
+        throw new AppError('Entre na sala antes de votar', 409, 'VALIDATION_ERROR');
+      }
+      broadcast(await voteSkip({ ...vote, userId: id }));
     }),
   );
   socket.on(

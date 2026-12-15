@@ -11,6 +11,7 @@ import { roomRepository } from '../rooms/room.repository.js';
 import { isHostOfRoom } from '../rooms/room.service.js';
 import { resolveVideo } from '../youtube/youtube.service.js';
 import { queueRepository as repo, type Executor } from './queue.repository.js';
+import * as skipVotes from './skipVotes.js';
 
 export const MAX_PENDING_PER_USER = 3;
 
@@ -85,6 +86,37 @@ export async function playNext({
   });
 }
 
+export async function voteSkip({
+  roomSlug,
+  itemId,
+  userId,
+}: {
+  roomSlug: string;
+  itemId: string;
+  userId: string;
+}): Promise<RoomStateEvent> {
+  const room = await findRoom(roomSlug);
+  if (!skipVotes.isPresent(room.slug, userId)) {
+    throw new AppError('Entre na sala antes de votar', 409, 'VALIDATION_ERROR');
+  }
+
+  return repo.withRoomLock(room.id, async (tx) => {
+    const items = await repo.listActive(tx, room.id);
+    const current = items.find((item) => item.status === 'PLAYING');
+
+    // voto atrasado: a música já mudou
+    if (current?.id === itemId) {
+      skipVotes.addVote(room.slug, itemId, userId);
+      const { votes, needed } = skipVotes.tally(room.slug, itemId);
+      if (votes >= needed) {
+        await repo.setStatus(tx, room.id, itemId, 'SKIPPED');
+        await startIfIdle(tx, room.id);
+      }
+    }
+    return buildState(tx, room);
+  });
+}
+
 export async function removeTrack({
   roomSlug,
   hostToken,
@@ -136,6 +168,7 @@ async function buildState(executor: Executor, room: Room): Promise<RoomStateEven
     roomName: room.name,
     currentTrack: current ? toDto(current) : null,
     queue: items.filter((item) => item.status === 'QUEUED').map(toDto),
+    skipVote: current ? skipVotes.tally(room.slug, current.id) : null,
   };
 }
 

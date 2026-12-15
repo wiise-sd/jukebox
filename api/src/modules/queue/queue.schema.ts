@@ -4,4 +4,5 @@ export {
   queueAddPayloadSchema,
   queueRemovePayloadSchema,
   roomJoinPayloadSchema,
+  voteSkipPayloadSchema,
 } from '@jukebox/shared';

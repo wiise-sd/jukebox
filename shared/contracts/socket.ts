@@ -4,14 +4,20 @@ import { z } from 'zod';
 
 export const roomJoinPayloadSchema = z.object({
   roomSlug: z.string().trim().min(1).max(64).default('principal'),
-  nickname: z.string().trim().min(2).max(40).optional(),
-  hostToken: z.string().optional(),
+  // quem está logado conta como presente na votação; o host não envia
+  userToken: z.string().optional(),
 });
 
 export const queueAddPayloadSchema = z.object({
   roomSlug: z.string().trim().min(1).max(64).default('principal'),
   youtubeUrlOrId: z.string().trim().min(11, 'Informe um link ou ID valido do YouTube'),
   // o nome não vem mais do cliente: o servidor lê do token
+  userToken: z.string({ error: 'Entre com seu apelido' }).min(1, 'Entre com seu apelido'),
+});
+
+export const voteSkipPayloadSchema = z.object({
+  roomSlug: z.string().trim().min(1).max(64).default('principal'),
+  itemId: z.string().uuid(), // faixa que a pessoa quer pular
   userToken: z.string({ error: 'Entre com seu apelido' }).min(1, 'Entre com seu apelido'),
 });
 
@@ -46,6 +52,8 @@ export const roomStateEventSchema = z.object({
   roomName: z.string(),
   currentTrack: trackDtoSchema.nullable(),
   queue: z.array(trackDtoSchema),
+  // placar para pular a faixa atual; `null` se nada toca
+  skipVote: z.object({ votes: z.number().int(), needed: z.number().int() }).nullable(),
 });
 
 export const errorNotificationSchema = z.object({
@@ -67,6 +75,7 @@ export const errorNotificationSchema = z.object({
 export type RoomJoinPayload = z.infer<typeof roomJoinPayloadSchema>;
 export type QueueAddPayload = z.infer<typeof queueAddPayloadSchema>;
 export type PlayerNextPayload = z.infer<typeof playerNextPayloadSchema>;
+export type VoteSkipPayload = z.infer<typeof voteSkipPayloadSchema>;
 export type QueueRemovePayload = z.infer<typeof queueRemovePayloadSchema>;
 export type TrackDto = z.infer<typeof trackDtoSchema>;
 export type RoomStateEvent = z.infer<typeof roomStateEventSchema>;
@@ -79,6 +88,7 @@ export interface ClientToServerEvents {
   'queue:add': (payload: QueueAddPayload, ack: (ok: boolean) => void) => void;
   'player:next': (payload: PlayerNextPayload) => void;
   'queue:remove': (payload: QueueRemovePayload) => void;
+  'vote:skip': (payload: VoteSkipPayload, ack: (ok: boolean) => void) => void;
 }
 
 export interface ServerToClientEvents {
