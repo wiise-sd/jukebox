@@ -1,8 +1,10 @@
 import { QRCodeSVG } from 'qrcode.react';
+import { guestUrl } from '../services/guestUrl';
 
 export function GuestQrCode() {
-  const url = `${window.location.origin}/`;
-  const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+  const url = guestUrl(window.location, __LAN_IP__);
+  // sobrou "localhost": não foi possível descobrir o IP
+  const isLocal = /\/\/(localhost|127\.0\.0\.1)[:/]/.test(url);
 
   return (
     <figure className="panel flex flex-col items-center gap-3 p-4 text-center">
