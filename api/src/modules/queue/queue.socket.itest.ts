@@ -7,9 +7,11 @@ import type { AddressInfo } from 'node:net';
 import { after, before, mock, test } from 'node:test';
 import type { ErrorNotification, RoomStateEvent } from '@jukebox/shared';
 import { eq } from 'drizzle-orm';
+import jwt from 'jsonwebtoken';
 import { Server } from 'socket.io';
 import { io as connect, type Socket } from 'socket.io-client';
 import { db } from '../../config/database.js';
+import { env } from '../../config/env.js';
 import { rooms } from '../../db/schema.js';
 import { registerQueueHandlers, type AppServer } from './queue.socket.js';
 
@@ -22,6 +24,10 @@ const clients: Socket[] = [];
 mock.method(globalThis, 'fetch', async () =>
   Response.json({ title: 'Música', thumbnail_url: 'https://example.com/t.jpg' }),
 );
+
+// o socket só confere o token, então não precisa existir conta no banco
+const tokenFor = (nickname: string) =>
+  jwt.sign({ nickname }, env.JWT_SECRET, { subject: randomUUID(), expiresIn: '1h' });
 
 before(async () => {
   await db.insert(rooms).values({ slug: roomSlug, name: 'Teste', hostPinHash: 'sem-pin' });
@@ -53,7 +59,7 @@ test('a música adicionada chega a todos da sala', { timeout: 5000 }, async () =
   const [ana, bia] = [await join(), await join()];
   const seen = receive<RoomStateEvent>(bia, 'room:state');
 
-  ana.emit('queue:add', { roomSlug, youtubeUrlOrId: 'video-00001', addedBy: 'Ana' });
+  ana.emit('queue:add', { roomSlug, youtubeUrlOrId: 'video-00001', userToken: tokenFor('Ana') });
 
   assert.equal((await seen).currentTrack?.addedBy, 'Ana');
 });
@@ -64,7 +70,7 @@ test('o erro chega só a quem pediu', { timeout: 5000 }, async () => {
   bia.on('error:notification', () => (biaGotError = true));
   const error = receive<ErrorNotification>(ana, 'error:notification');
 
-  ana.emit('queue:add', { roomSlug, youtubeUrlOrId: 'video-00001', addedBy: 'Ana' });
+  ana.emit('queue:add', { roomSlug, youtubeUrlOrId: 'video-00001', userToken: tokenFor('Ana') });
 
   assert.equal((await error).code, 'DUPLICATE_TRACK');
   assert.equal(biaGotError, false);
@@ -83,10 +89,32 @@ test('payload inválido não derruba o servidor', { timeout: 5000 }, async () =>
 test('confirma a quem pediu se a música entrou', { timeout: 5000 }, async () => {
   const ana = await join();
   const add = (youtubeUrlOrId: string) =>
-    ana.emitWithAck('queue:add', { roomSlug, youtubeUrlOrId, addedBy: 'Dani' });
+    ana.emitWithAck('queue:add', { roomSlug, youtubeUrlOrId, userToken: tokenFor('Dani') });
 
   assert.equal(await add('video-00002'), true);
   assert.equal(await add('video-00002'), false);
+});
+
+test('sem um token válido nada entra, e o nome enviado é ignorado', { timeout: 5000 }, async () => {
+  const ana = await join();
+  const hostToken = jwt.sign({ roomId: randomUUID() }, env.JWT_SECRET);
+
+  for (const userToken of ['inventado', hostToken]) {
+    const error = receive<ErrorNotification>(ana, 'error:notification');
+    ana.emit('queue:add', { roomSlug, youtubeUrlOrId: 'video-00003', userToken });
+    assert.equal((await error).code, 'UNAUTHORIZED_USER');
+  }
+
+  const seen = receive<RoomStateEvent>(ana, 'room:state');
+  const payload = {
+    roomSlug,
+    youtubeUrlOrId: 'video-00003',
+    userToken: tokenFor('Eva'),
+    addedBy: 'Outra pessoa',
+  };
+  ana.emit('queue:add', payload, () => {});
+  const { queue } = await seen;
+  assert.equal(queue.find((track) => track.youtubeVideoId === 'video-00003')?.addedBy, 'Eva');
 });
 
 test('barra uma rajada de eventos', { timeout: 5000 }, async () => {

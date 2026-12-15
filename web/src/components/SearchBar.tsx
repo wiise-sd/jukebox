@@ -3,12 +3,10 @@ import { useState, type FormEvent } from 'react';
 import { searchYouTube } from '../services/youtube';
 
 interface Props {
-  /** Sem nome preenchido não dá para adicionar. */
-  canAdd: boolean;
   onAdd: (videoId: string) => Promise<boolean>;
 }
 
-export function SearchBar({ canAdd, onAdd }: Props) {
+export function SearchBar({ onAdd }: Props) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<YouTubeSearchResult[] | null>(null);
   const [error, setError] = useState('');
@@ -84,7 +82,7 @@ export function SearchBar({ canAdd, onAdd }: Props) {
               </div>
               <button
                 type="button"
-                disabled={!canAdd || addingId !== null}
+                disabled={addingId !== null}
                 onClick={() => handleAdd(video.videoId)}
                 aria-label={`Adicionar ${video.title}`}
                 className="btn-ghost shrink-0 disabled:opacity-40"

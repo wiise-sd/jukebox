@@ -41,7 +41,7 @@ export function useRoomSocket(roomSlug = 'principal') {
 
   /** Resolve `true` se a música entrou na fila. */
   const addTrack = useCallback(
-    (youtubeUrlOrId: string, addedBy: string) =>
+    (youtubeUrlOrId: string, userToken: string) =>
       new Promise<boolean>((resolve) => {
         const socket = socketRef.current;
         if (!socket) return resolve(false);
@@ -49,7 +49,7 @@ export function useRoomSocket(roomSlug = 'principal') {
         setError(null);
         socket
           .timeout(ADD_TIMEOUT_MS)
-          .emit('queue:add', { roomSlug, youtubeUrlOrId, addedBy }, (timedOut, ok) => {
+          .emit('queue:add', { roomSlug, youtubeUrlOrId, userToken }, (timedOut, ok) => {
             if (timedOut) {
               setError({ code: 'INTERNAL_ERROR', message: 'Sem resposta do servidor' });
             }

@@ -11,7 +11,8 @@ export const roomJoinPayloadSchema = z.object({
 export const queueAddPayloadSchema = z.object({
   roomSlug: z.string().trim().min(1).max(64).default('principal'),
   youtubeUrlOrId: z.string().trim().min(11, 'Informe um link ou ID valido do YouTube'),
-  addedBy: z.string().trim().min(2, 'Informe seu nome').max(40),
+  // o nome não vem mais do cliente: o servidor lê do token
+  userToken: z.string({ error: 'Entre com seu apelido' }).min(1, 'Entre com seu apelido'),
 });
 
 export const playerNextPayloadSchema = z.object({
@@ -54,6 +55,7 @@ export const errorNotificationSchema = z.object({
     'USER_LIMIT_REACHED',
     'INVALID_YOUTUBE_VIDEO',
     'UNAUTHORIZED_HOST',
+    'UNAUTHORIZED_USER',
     'RATE_LIMITED',
     'INTERNAL_ERROR',
   ]),

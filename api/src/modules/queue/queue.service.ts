@@ -1,6 +1,5 @@
 import type {
   PlayerNextPayload,
-  QueueAddPayload,
   QueueRemovePayload,
   RoomStateEvent,
   TrackDto,
@@ -20,11 +19,17 @@ export async function getRoomState(roomSlug: string): Promise<RoomStateEvent> {
   return buildState(db, room);
 }
 
+interface NewTrack {
+  roomSlug: string;
+  youtubeUrlOrId: string;
+  addedBy: string; // apelido de quem está logado
+}
+
 export async function addTrack({
   roomSlug,
   youtubeUrlOrId,
   addedBy,
-}: QueueAddPayload): Promise<RoomStateEvent> {
+}: NewTrack): Promise<RoomStateEvent> {
   const room = await findRoom(roomSlug);
   // a chamada ao YouTube fica fora da trava: ninguém espera pela rede de outra pessoa
   const video = await resolveVideo(youtubeUrlOrId);

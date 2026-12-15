@@ -10,6 +10,7 @@ import { env } from '../../config/env.js';
 import { AppError } from '../../shared/errors/AppError.js';
 import { logger } from '../../shared/logger.js';
 import { clientIp, createLimiter } from '../../shared/socketLimit.js';
+import { readUserToken } from '../users/user.service.js';
 import {
   playerNextPayloadSchema,
   queueAddPayloadSchema,
@@ -66,7 +67,11 @@ export function registerQueueHandlers(io: AppServer, socket: AppSocket): void {
 
   socket.on(
     'queue:add',
-    handle(async (payload) => broadcast(await addTrack(queueAddPayloadSchema.parse(payload)))),
+    handle(async (payload) => {
+      const { userToken, ...track } = queueAddPayloadSchema.parse(payload);
+      const { nickname } = requireUser(userToken);
+      broadcast(await addTrack({ ...track, addedBy: nickname }));
+    }),
   );
   socket.on(
     'player:next',
@@ -78,6 +83,14 @@ export function registerQueueHandlers(io: AppServer, socket: AppSocket): void {
       broadcast(await removeTrack(queueRemovePayloadSchema.parse(payload))),
     ),
   );
+}
+
+function requireUser(token: string) {
+  const user = readUserToken(token);
+  if (!user) {
+    throw new AppError('Sua sessão acabou. Entre novamente.', 401, 'UNAUTHORIZED_USER');
+  }
+  return user;
 }
 
 function toNotification(error: unknown): ErrorNotification {

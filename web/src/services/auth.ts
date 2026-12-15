@@ -1,10 +1,18 @@
-import type { AuthHostResponse } from '@jukebox/shared';
+import type { AuthHostResponse, UserLoginResponse } from '@jukebox/shared';
 
-export async function authHost(pin: string, roomSlug = 'principal'): Promise<AuthHostResponse> {
-  const response = await fetch('/api/rooms/auth-host', {
+export function authHost(pin: string, roomSlug = 'principal'): Promise<AuthHostResponse> {
+  return post('/api/rooms/auth-host', { pin, roomSlug });
+}
+
+export function loginUser(nickname: string, pin: string): Promise<UserLoginResponse> {
+  return post('/api/users/login', { nickname, pin });
+}
+
+async function post<T>(url: string, data: unknown): Promise<T> {
+  const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ pin, roomSlug }),
+    body: JSON.stringify(data),
   }).catch(() => {
     throw new Error('Sem conexão com o servidor');
   });

@@ -1,14 +1,13 @@
 import { useState, type FormEvent } from 'react';
 
 interface Props {
-  canAdd: boolean;
   onAdd: (link: string) => Promise<boolean>;
 }
 
-export function AddTrackForm({ canAdd, onAdd }: Props) {
+export function AddTrackForm({ onAdd }: Props) {
   const [link, setLink] = useState('');
   const [sending, setSending] = useState(false);
-  const canSend = canAdd && !sending && link.trim().length >= 11;
+  const canSend = !sending && link.trim().length >= 11;
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
