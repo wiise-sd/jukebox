@@ -1,0 +1,68 @@
+# Desenvolvimento: código da máquina montado nos containers, com hot reload.
+#   docker compose -f docker-compose.dev.yml up
+# Usa o mesmo .env da raiz. Para o celular abrir o QR Code, informe o IP do computador:
+#   LAN_IP=192.168.0.10 docker compose -f docker-compose.dev.yml up
+name: pula-essa-dev
+
+x-node: &node
+  image: node:24-alpine
+  working_dir: /app
+  env_file: .env
+  volumes:
+    - .:/app
+    # dependências ficam em um volume: os binários da máquina (esbuild) não servem no Alpine
+    - node-modules:/app/node_modules
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-jukebox}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: ${POSTGRES_DB:-jukebox}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # roda uma vez e instala as dependências; api e web esperam por ele
+  deps:
+    <<: *node
+    command: npm install
+
+  api:
+    <<: *node
+    command: sh -c "npm run db:migrate -w api && npm run db:seed -w api && npm run dev -w api"
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      DATABASE_URL: postgres://${POSTGRES_USER:-jukebox}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-jukebox}
+      CORS_ORIGIN: http://localhost:5173
+    ports:
+      - "${API_PORT:-3001}:3001"
+    depends_on:
+      db:
+        condition: service_healthy
+      deps:
+        condition: service_completed_successfully
+
+  web:
+    <<: *node
+    command: npm run dev -w web
+    environment:
+      API_URL: http://api:3001
+      LAN_IP: ${LAN_IP:-}
+    ports:
+      - "${WEB_PORT:-5173}:5173"
+    depends_on:
+      deps:
+        condition: service_completed_successfully
+
+volumes:
+  db-data:
+  node-modules:

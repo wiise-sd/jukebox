@@ -16,15 +16,20 @@ function findLanIp(): string {
   return '';
 }
 
+// no container o IP da rede local não é visível: LAN_IP (do host) tem prioridade
+const LAN_IP = process.env.LAN_IP || findLanIp();
+// no Docker de desenvolvimento a API é outro container (ex.: http://api:3001)
+const API_URL = process.env.API_URL ?? 'http://localhost:3001';
+
 export default defineConfig(({ command }) => ({
   plugins: [react(), tailwindcss()],
   // só em desenvolvimento: no build, o IP da máquina que compila não serve para nada
-  define: { __LAN_IP__: JSON.stringify(command === 'serve' ? findLanIp() : '') },
+  define: { __LAN_IP__: JSON.stringify(command === 'serve' ? LAN_IP : '') },
   server: {
     host: true, // acesso pelo celular na rede local
     proxy: {
-      '/api': { target: 'http://localhost:3001', rewrite: (path) => path.replace(/^\/api/, '') },
-      '/socket.io': { target: 'http://localhost:3001', ws: true },
+      '/api': { target: API_URL, rewrite: (path) => path.replace(/^\/api/, '') },
+      '/socket.io': { target: API_URL, ws: true },
     },
   },
 }));
