@@ -48,7 +48,7 @@ export function SearchBar({ canAdd, onAdd }: Props) {
         <input
           type="search"
           aria-label="Buscar música"
-          placeholder="Nome da música ou artista"
+          placeholder="Música ou artista"
           enterKeyHint="search"
           maxLength={100}
           value={query}
