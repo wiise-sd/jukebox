@@ -54,6 +54,7 @@ export const errorNotificationSchema = z.object({
     'USER_LIMIT_REACHED',
     'INVALID_YOUTUBE_VIDEO',
     'UNAUTHORIZED_HOST',
+    'RATE_LIMITED',
     'INTERNAL_ERROR',
   ]),
   message: z.string(),

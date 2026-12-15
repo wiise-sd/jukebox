@@ -6,8 +6,10 @@ import type {
 } from '@jukebox/shared';
 import type { Server, Socket } from 'socket.io';
 import { ZodError } from 'zod';
+import { env } from '../../config/env.js';
 import { AppError } from '../../shared/errors/AppError.js';
 import { logger } from '../../shared/logger.js';
+import { clientIp, createLimiter } from '../../shared/socketLimit.js';
 import {
   playerNextPayloadSchema,
   queueAddPayloadSchema,
@@ -19,7 +21,15 @@ import { addTrack, getRoomState, playNext, removeTrack } from './queue.service.j
 export type AppServer = Server<ClientToServerEvents, ServerToClientEvents>;
 type AppSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
 
+// por conexão: segura rajadas de um aparelho
+const allowSocket = createLimiter({ limit: 10, windowMs: 10_000 });
+// por IP: segura quem reconecta para zerar a contagem. Folgado porque, atrás do
+// proxy do Vite, todos os aparelhos chegam com o mesmo IP
+const allowIp = createLimiter({ limit: 120, windowMs: 60_000 });
+
 export function registerQueueHandlers(io: AppServer, socket: AppSocket): void {
+  const ip = clientIp(socket.handshake, env.TRUST_PROXY);
+
   /** Envia o estado novo para todos da sala. */
   const broadcast = (state: RoomStateEvent) => {
     io.to(state.roomSlug).emit('room:state', state);
@@ -30,6 +40,10 @@ export function registerQueueHandlers(io: AppServer, socket: AppSocket): void {
     (work: (payload: unknown) => Promise<void>) => async (payload: unknown, ack?: unknown) => {
       let ok = true;
       try {
+        // antes de qualquer trabalho: barrar não pode custar banco nem YouTube
+        if (!allowSocket(socket.id) || !allowIp(ip)) {
+          throw new AppError('Muitos pedidos. Aguarde alguns segundos.', 429, 'RATE_LIMITED');
+        }
         await work(payload);
       } catch (error) {
         ok = false;

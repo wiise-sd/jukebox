@@ -88,3 +88,17 @@ test('confirma a quem pediu se a música entrou', { timeout: 5000 }, async () =>
   assert.equal(await add('video-00002'), true);
   assert.equal(await add('video-00002'), false);
 });
+
+test('barra uma rajada de eventos', { timeout: 5000 }, async () => {
+  const ana = await join(); // o room:join conta como 1 dos 10
+  const codes: string[] = [];
+  ana.on('error:notification', (error: ErrorNotification) => codes.push(error.code));
+
+  const results = await Promise.all(
+    Array.from({ length: 12 }, () => ana.emitWithAck('queue:add', {})),
+  );
+
+  assert.equal(results.filter((ok) => ok === false).length, 12);
+  assert.equal(codes.filter((code) => code === 'VALIDATION_ERROR').length, 9);
+  assert.equal(codes.filter((code) => code === 'RATE_LIMITED').length, 3);
+});
