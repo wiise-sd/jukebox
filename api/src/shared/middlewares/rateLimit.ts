@@ -14,3 +14,11 @@ export const authRateLimit = rateLimit({
   standardHeaders: 'draft-8',
   legacyHeaders: false,
 });
+
+/** A busca gasta cota do YouTube. */
+export const searchRateLimit = rateLimit({
+  windowMs: 60_000,
+  limit: 10,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+});
